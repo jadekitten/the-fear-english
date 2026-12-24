@@ -5,7 +5,7 @@ python patch_iso.py "Fear, The (Japan) (Disc 1).iso" -o "The Fear (English) (Dis
 """
 import argparse,json,os,shutil,struct,sys,tempfile
 from concurrent.futures import ThreadPoolExecutor
-from fear_patcher import banks,debug_menu,disc,movies,pictures
+from fear_patcher import banks,debug_menu,disc,movies,pictures,textures
 
 HERE=os.path.dirname(os.path.abspath(__file__))
 
@@ -21,7 +21,7 @@ def main():
     disc.open_iso(a.iso);n=disc.number;print(f'The Fear, disc {n}')
     new=[]                                          # (position, bytes)
     for k in banks.CFG: p,s=disc.where(k);b=bytes(banks.build(k)[0]);assert len(b)<=s,k;new.append((p,b.ljust(s,b'\0')))
-    for k,b in pictures.build().items(): new.append((disc.where(k)[0],b))
+    for k,b in {**pictures.build(),**textures.build()}.items(): new.append((disc.where(k)[0],b))
     elf=disc.read(disc.elf_pos,disc.elf_len)
     for off,old,b in debug_menu.patches(elf):
         assert elf[off:off+len(old)]==old;new.append((disc.elf_pos+off,b))

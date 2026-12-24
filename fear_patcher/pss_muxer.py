@@ -38,7 +38,12 @@ def pad(n):
         if 0<n-k<6:k-=6
         o+=b'\0\0\1\xbe'+struct.pack('>H',k-6)+b'\xff'*(k-6);n-=k
     return o
+def seqend(v):
+    """the game waits for this marker at the end of a movie; without it some movies never finish"""
+    if v[-4:]==b'\0\0\1\xb7': return v
+    return v+b'\0'*(3+(-(len(v)+3))%4)+b'\0\0\1\xb7'
 def mux(v,a,sysh,fps=(30000,1001)):
+    v=seqend(v)
     F=frames(v);tick=90000*fps[1]/fps[0];pic=[f[1] for f in F];au=[f[0] for f in F]
     vp=ap=0;packs=[];first=True;LAG=2500           # audio is sent slightly after the video of the same moment
     while vp<len(v) or ap<len(a):
