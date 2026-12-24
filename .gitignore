@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+*.iso
+*.ISO
+*.part
+*.xdelta*
+*.PSS
+*.pss
+*.m2v
+*.ass
+.venv/
+venv/
